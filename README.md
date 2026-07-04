@@ -4,7 +4,7 @@ A native macOS Markdown editor with live preview, syntax highlighting, themes, a
 
 ![Markdown Studio editor and live preview](docs/mockup.png)
 
-## [Download for macOS](https://github.com/Alyetama/Markdown-Studio/releases/latest/download/Markdown%20Studio.dmg)
+## [Download for macOS](https://github.com/Alyetama/Markdown-Studio/releases/latest/download/Markdown-Studio.dmg)
 
 Requires macOS 14 or later.
 
