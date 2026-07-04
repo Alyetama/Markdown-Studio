@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="A native macOS Markdown editor with live preview, syntax highlighting, themes, and customizable editing options.">
+  <title>Markdown Studio — Markdown for macOS</title>
+  <style>
+    :root{color-scheme:dark;--bg:#090d1b;--panel:#12182b;--text:#f7f7fb;--muted:#aeb5ca;--accent:#8370ff;--accent2:#28c8f5}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(circle at 50% -10%,#252b58 0,var(--bg) 46%);color:var(--text)}
+    main{width:min(1120px,calc(100% - 40px));margin:auto}.hero{text-align:center;padding:88px 0 52px}.eyebrow{color:#a99cff;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.78rem}h1{font-size:clamp(3rem,8vw,6rem);letter-spacing:-.065em;margin:.2em 0 .1em}h2{font-size:clamp(2rem,5vw,3.4rem);letter-spacing:-.04em}.tagline{font-size:clamp(1.1rem,2vw,1.35rem);color:var(--muted);max-width:700px;margin:0 auto 30px;line-height:1.6}.download{display:inline-flex;align-items:center;gap:10px;padding:15px 24px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#6851ea);color:#fff;text-decoration:none;font-weight:750;box-shadow:0 15px 40px #715cf044;transition:.2s transform}.download:hover{transform:translateY(-2px)}.requirements{color:var(--muted);font-size:.9rem;margin-top:14px}.mockup{display:block;width:100%;border-radius:24px;box-shadow:0 35px 100px #0009}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:70px 0}.card{background:#ffffff0a;border:1px solid #ffffff12;padding:24px;border-radius:18px}.card b{display:block;font-size:1.05rem;margin-bottom:8px}.card span{color:var(--muted);line-height:1.5}.open-help{margin:15px 0 100px;padding:34px;background:var(--panel);border:1px solid #ffffff16;border-radius:22px;scroll-margin-top:24px}.open-help p,.open-help li{color:var(--muted);line-height:1.7}.open-help code{color:#ddd6ff;background:#090d1b;padding:4px 7px;border-radius:6px}.flash{animation:flash 1.3s ease}@keyframes flash{0%,40%{box-shadow:0 0 0 4px var(--accent)}100%{box-shadow:none}}footer{text-align:center;color:var(--muted);padding:0 0 50px}@media(max-width:700px){.hero{padding-top:58px}.features{grid-template-columns:1fr}.open-help{padding:24px}}
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <div class="eyebrow">Native Markdown for macOS</div>
+      <h1>Markdown Studio</h1>
+      <p class="tagline">Write clearly with colorful syntax highlighting, instant live preview, polished dark themes, and native Markdown files.</p>
+      <a class="download" id="download" href="https://github.com/Alyetama/Markdown-Studio/releases/latest/download/Markdown%20Studio.dmg">Download for macOS ↓</a>
+      <div class="requirements">Free and open source · macOS 14+</div>
+    </section>
+
+    <img class="mockup" src="mockup.png" alt="Markdown Studio showing colorful Markdown source and its rendered live preview">
+
+    <section class="features">
+      <div class="card"><b>Live preview</b><span>Edit and read side by side with a responsive native preview.</span></div>
+      <div class="card"><b>Syntax colors</b><span>See headings, links, lists, emphasis, quotes, and code at a glance.</span></div>
+      <div class="card"><b>Make it yours</b><span>Choose rich dark themes and tune typography, wrapping, and layout.</span></div>
+    </section>
+
+    <section class="open-help" id="open-help">
+      <h2>How to open the app</h2>
+      <p>Markdown Studio is not signed with an Apple Developer ID, so macOS may block it the first time you open it.</p>
+      <ol>
+        <li>In Finder, right-click (or Control-click) <strong>Markdown Studio.app</strong>, choose <strong>Open</strong>, then click <strong>Open</strong>.</li>
+        <li>If that option is blocked on newer macOS versions, open <strong>System Settings → Privacy &amp; Security</strong>, scroll down, and click <strong>Open Anyway</strong> for Markdown Studio.</li>
+        <li>If needed, use this Terminal fallback:<br><code>xattr -dr com.apple.quarantine "/Applications/Markdown Studio.app"</code></li>
+      </ol>
+    </section>
+    <footer>MIT licensed · Built with SwiftUI</footer>
+  </main>
+  <iframe id="download-frame" title="Download" hidden></iframe>
+  <script>
+    document.getElementById('download').addEventListener('click', function(event) {
+      event.preventDefault();
+      const help = document.getElementById('open-help');
+      help.classList.remove('flash');
+      help.scrollIntoView({behavior:'smooth',block:'start'});
+      requestAnimationFrame(() => help.classList.add('flash'));
+      document.getElementById('download-frame').src = this.href;
+    });
+  </script>
+</body>
+</html>

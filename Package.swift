@@ -1,0 +1,11 @@
+// swift-tools-version: 6.0
+import PackageDescription
+
+let package = Package(
+    name: "MarkdownStudio",
+    platforms: [.macOS(.v14)],
+    products: [.executable(name: "MarkdownStudio", targets: ["MarkdownStudio"])],
+    targets: [
+        .executableTarget(name: "MarkdownStudio", path: "Sources/MarkdownStudio")
+    ]
+)
