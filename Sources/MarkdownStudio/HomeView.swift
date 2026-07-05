@@ -68,13 +68,7 @@ struct HomeView: View {
                         }
                     }
                 }
-
                 Spacer()
-                HStack(spacing: 22) {
-                    feature("Live Preview", "rectangle.split.2x1", .cyan)
-                    feature("Syntax Colors", "paintbrush.pointed", .purple)
-                    feature("Native Files", "externaldrive", .green)
-                }
             }
             .padding(40).frame(width: 540)
             .background(
@@ -83,16 +77,10 @@ struct HomeView: View {
         }
         .frame(width: 950, height: 600)
         .preferredColorScheme(theme.colorScheme)
+        .markdownFileDropTarget(open: open)
         .alert("Couldn’t Open Document", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
             Button("OK", role: .cancel) { errorMessage = nil }
         } message: { Text(errorMessage ?? "Unknown error") }
-    }
-
-    private func feature(_ title: String, _ icon: String, _ color: Color) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Image(systemName: icon).font(.title2).foregroundStyle(color)
-            Text(title).font(.caption).fontWeight(.medium)
-        }
     }
 
     private func createDocument() {

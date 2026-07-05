@@ -13,7 +13,7 @@ Requires macOS 14 or later.
 - Live side-by-side Markdown editing and preview
 - Color syntax highlighting for Markdown source
 - Editor, split, and preview workspace modes
-- System, Midnight, Graphite, and Dracula themes
+- System, Midnight, Graphite, Dracula, and One Dark themes
 - Configurable typography, wrapping, spelling, and preview behavior
 - Native `.md` and `.markdown` document support
 

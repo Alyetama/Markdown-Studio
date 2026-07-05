@@ -6,6 +6,7 @@ enum AppTheme: String, CaseIterable, Identifiable {
     case midnight = "Midnight"
     case graphite = "Graphite"
     case dracula = "Dracula"
+    case oneDark = "One Dark"
 
     var id: Self { self }
     var colorScheme: ColorScheme? { self == .system ? nil : .dark }
@@ -15,6 +16,7 @@ enum AppTheme: String, CaseIterable, Identifiable {
         case .midnight: [Color(red: 0.05, green: 0.08, blue: 0.15), .cyan, .indigo]
         case .graphite: [Color(red: 0.10, green: 0.11, blue: 0.12), .gray, .white]
         case .dracula: [Color(red: 0.16, green: 0.17, blue: 0.25), Color(red: 0.74, green: 0.58, blue: 0.98), Color(red: 0.31, green: 0.98, blue: 0.48)]
+        case .oneDark: [Color(red: 0.157, green: 0.173, blue: 0.204), Color(red: 0.38, green: 0.68, blue: 0.94), Color(red: 0.78, green: 0.47, blue: 0.87), Color(red: 0.60, green: 0.76, blue: 0.47)]
         }
     }
     var editorBackground: NSColor {
@@ -23,9 +25,16 @@ enum AppTheme: String, CaseIterable, Identifiable {
         case .midnight: NSColor(red: 0.035, green: 0.055, blue: 0.105, alpha: 1)
         case .graphite: NSColor(red: 0.075, green: 0.08, blue: 0.085, alpha: 1)
         case .dracula: NSColor(red: 0.157, green: 0.165, blue: 0.212, alpha: 1)
+        case .oneDark: NSColor(red: 0.157, green: 0.173, blue: 0.204, alpha: 1)
         }
     }
-    var editorText: NSColor { self == .system ? .textColor : NSColor(white: 0.91, alpha: 1) }
+    var editorText: NSColor {
+        switch self {
+        case .system: .textColor
+        case .oneDark: NSColor(red: 0.67, green: 0.70, blue: 0.75, alpha: 1)
+        default: NSColor(white: 0.91, alpha: 1)
+        }
+    }
 }
 
 struct SettingsView: View {

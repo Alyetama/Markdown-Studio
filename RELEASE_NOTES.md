@@ -1,4 +1,10 @@
-Markdown Studio v1.0.0 introduces a native macOS Markdown workspace with live preview, colorful syntax highlighting, multiple themes, persistent editor settings, and standard Markdown document support.
+Markdown Studio v1.0.1 adds drag-and-drop opening for `.md` and `.markdown` files, introduces the One Dark theme, and simplifies the home page.
+
+## What's new
+
+- Drop Markdown files onto the home page or an editor window to open them.
+- Choose the new One Dark theme in Settings → Appearance.
+- Enjoy a cleaner home page with fewer distractions.
 
 ## First launch
 

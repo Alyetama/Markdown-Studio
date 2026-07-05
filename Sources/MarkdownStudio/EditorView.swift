@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import UniformTypeIdentifiers
 
 enum WorkspaceMode: String, CaseIterable, Identifiable {
     case editor = "Editor"
@@ -17,9 +18,11 @@ enum WorkspaceMode: String, CaseIterable, Identifiable {
 
 struct EditorView: View {
     @Binding var document: MarkdownDocument
+    @Environment(\.openDocument) private var openDocument
     @State private var mode: WorkspaceMode = .split
     @State private var wordCount = 0
     @State private var characterCount = 0
+    @State private var openError: String?
     @AppStorage("theme") private var themeName = AppTheme.system.rawValue
     @AppStorage("showStatistics") private var showStatistics = true
 
@@ -70,6 +73,21 @@ struct EditorView: View {
         }
         .frame(minWidth: 760, minHeight: 520)
         .preferredColorScheme(theme.colorScheme)
+        .markdownFileDropTarget { url in
+            Task {
+                do {
+                    try await openDocument(at: url)
+                    NSDocumentController.shared.noteNewRecentDocumentURL(url)
+                } catch {
+                    openError = error.localizedDescription
+                }
+            }
+        }
+        .alert("Couldn’t Open Document", isPresented: Binding(get: { openError != nil }, set: { if !$0 { openError = nil } })) {
+            Button("OK", role: .cancel) { openError = nil }
+        } message: {
+            Text(openError ?? "Unknown error")
+        }
         .task(id: document.text) {
             try? await Task.sleep(for: .milliseconds(180))
             guard !Task.isCancelled else { return }
