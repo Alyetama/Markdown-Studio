@@ -8,9 +8,21 @@ Write on the left and see your document rendered instantly on the right.
 
 ## Quick start
 
-- Use **bold**, *italic*, and `inline code`
-- Add [links](https://www.markdownguide.org)
-- Drag the divider to resize either pane
+- Use **bold**, *italic*, ~~strikethrough~~, and `inline code`
+- Add [links](https://www.markdownguide.org) with ⌘K
+- Nest lists by indenting two spaces:
+  - Ordered and unordered both work
+  - Drag the divider to resize either pane
+- [x] Track work with task lists
+- [ ] Ship something today
+
+## Tables
+
+| Action | Shortcut |
+| --- | :-: |
+| Bold / Italic | ⌘B · ⌘I |
+| Inline code | ⌘E |
+| Editor · Split · Preview | ⌘1 · ⌘2 · ⌘3 |
 
 > Your work uses standard Markdown files, so it stays portable.
 
@@ -58,17 +70,51 @@ struct MarkdownStudioApp: App {
         }
         .defaultSize(width: 1120, height: 740)
         .commands {
-            CommandGroup(after: .textEditing) {
-                Divider()
-                Button("Insert Link") { NotificationCenter.default.post(name: .insertMarkdownLink, object: nil) }
-                    .keyboardShortcut("k", modifiers: [.command])
-            }
+            FormatCommands()
+            ViewModeCommands()
         }
         Settings { SettingsView() }
     }
 
 }
 
-extension Notification.Name {
-    static let insertMarkdownLink = Notification.Name("insertMarkdownLink")
+struct FormatCommands: Commands {
+    var body: some Commands {
+        CommandMenu("Format") {
+            Button("Bold") { post(.bold) }
+                .keyboardShortcut("b", modifiers: [.command])
+            Button("Italic") { post(.italic) }
+                .keyboardShortcut("i", modifiers: [.command])
+            Button("Strikethrough") { post(.strikethrough) }
+                .keyboardShortcut("x", modifiers: [.command, .shift])
+            Button("Inline Code") { post(.code) }
+                .keyboardShortcut("e", modifiers: [.command])
+            Divider()
+            Button("Insert Link") { post(.link) }
+                .keyboardShortcut("k", modifiers: [.command])
+        }
+    }
+
+    private func post(_ action: MarkdownFormatAction) {
+        NotificationCenter.default.post(name: .applyMarkdownFormat, object: action.rawValue)
+    }
+}
+
+struct ViewModeCommands: Commands {
+    @FocusedBinding(\.workspaceMode) private var mode
+
+    var body: some Commands {
+        CommandGroup(before: .toolbar) {
+            Button("Editor Only") { mode = .editor }
+                .keyboardShortcut("1", modifiers: [.command])
+                .disabled(mode == nil)
+            Button("Split View") { mode = .split }
+                .keyboardShortcut("2", modifiers: [.command])
+                .disabled(mode == nil)
+            Button("Preview Only") { mode = .preview }
+                .keyboardShortcut("3", modifiers: [.command])
+                .disabled(mode == nil)
+            Divider()
+        }
+    }
 }

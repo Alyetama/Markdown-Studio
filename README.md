@@ -11,8 +11,10 @@ Requires macOS 14 or later.
 ## Features
 
 - Live side-by-side Markdown editing and preview
-- Color syntax highlighting for Markdown source
-- Editor, split, and preview workspace modes
+- Preview renders tables, task lists, nested lists, images, block quotes, and code blocks with language labels and one-click copy
+- Color syntax highlighting for Markdown source, with real bold and heading weights
+- Formatting shortcuts: ⌘B bold, ⌘I italic, ⇧⌘X strikethrough, ⌘E inline code, ⌘K link
+- Editor, split, and preview workspace modes (⌘1 / ⌘2 / ⌘3)
 - System, Midnight, Graphite, Dracula, and One Dark themes
 - Configurable typography, wrapping, spelling, and preview behavior
 - Native `.md` and `.markdown` document support
@@ -26,7 +28,7 @@ Markdown Studio is not signed with an Apple Developer ID, so macOS may block it 
 3. If needed, use this Terminal fallback:
 
    ```sh
-   xattr -dr com.apple.quarantine "/Applications/Markdown Studio.app"
+   /usr/bin/xattr -dr com.apple.quarantine "/Applications/Markdown Studio.app"
    ```
 
 ## Build from source

@@ -21,7 +21,7 @@ private struct MarkdownFileDropModifier: ViewModifier {
                         url = nil
                     }
 
-                    guard let url, ["md", "markdown"].contains(url.pathExtension.lowercased()) else { return }
+                    guard let url, ["md", "markdown", "mdown", "mkd", "mkdn", "txt", "text"].contains(url.pathExtension.lowercased()) else { return }
                     DispatchQueue.main.async { open(url) }
                 }
                 return true
@@ -38,7 +38,7 @@ private struct MarkdownFileDropModifier: ViewModifier {
                                 .font(.system(size: 38, weight: .medium))
                             Text("Drop to Open Markdown")
                                 .font(.title3.bold())
-                            Text(".md and .markdown files")
+                            Text(".md, .markdown, and plain-text files")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
