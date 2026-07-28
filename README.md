@@ -21,7 +21,14 @@ Requires macOS 14 or later.
 - Editor, split, and preview workspace modes (⌘1 / ⌘2 / ⌘3)
 - System, Midnight, Graphite, Dracula, and One Dark themes, which drive editor *and* code colors
 - Configurable typography, wrapping, spelling, and preview behavior
-- Native `.md` and `.markdown` document support
+- Opens `.md`, `.markdown`, `.mdown`, `.mkd`, and `.mkdn` files, plus plain text
+
+## Limitations
+
+- Not signed or notarized with an Apple Developer ID, so the first launch needs the steps below.
+- Raw HTML support covers the subset READMEs use — headings, paragraphs, images, `<picture>`, `align`, and inline emphasis. Other tags are dropped rather than shown as text.
+- Code highlighting is a single-pass tokenizer, so it does not track nesting: a construct that mixes quoting rules can mislead it for the rest of a line. Fenced blocks with no language tag, or an unrecognized one, are left unhighlighted on purpose.
+- Documents longer than about 800 blocks switch the preview to lazy layout, which trades a little scroll-bar drift for staying responsive while typing.
 
 ## First launch
 
