@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 import UniformTypeIdentifiers
 
 let starterMarkdown = """
@@ -36,46 +37,89 @@ extension UTType {
     static let markdownDocument = UTType(importedAs: "net.daringfireball.markdown")
 }
 
-struct MarkdownDocument: FileDocument {
-    static var readableContentTypes: [UTType] { [.markdownDocument, .plainText] }
-    static var writableContentTypes: [UTType] { [.markdownDocument] }
-
-    var text: String
-
-    init(text: String = "") { self.text = text }
-
-    init(configuration: ReadConfiguration) throws {
-        guard let data = configuration.file.regularFileContents,
-              let value = String(data: data, encoding: .utf8) else {
-            throw CocoaError(.fileReadCorruptFile)
-        }
-        text = value
+/// Handles the parts of a document app that AppKit still owns: files opened from Finder, and
+/// deciding what a launch should show.
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        // Window state is this app's own business now; macOS restoring windows on top of a
+        // restored session would double up.
+        UserDefaults.standard.set(false, forKey: "NSQuitAlwaysKeepsWindows")
+        MainActor.assumeIsolated { WorkspaceModel.shared.restoreSession() }
     }
 
-    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        FileWrapper(regularFileWithContents: Data(text.utf8))
+    func application(_ application: NSApplication, open urls: [URL]) {
+        MainActor.assumeIsolated {
+            for url in urls { WorkspaceModel.shared.open(url) }
+        }
+    }
+
+    /// Launching plain should land on the home screen, not an empty document.
+    func applicationShouldOpenUntitledFile(_ sender: NSApplication) -> Bool { false }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+
+    /// Quitting keeps unsaved work rather than interrogating about it; the next launch hands
+    /// the tabs back exactly as they were. A session with nothing unsaved is not worth keeping.
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        MainActor.assumeIsolated { WorkspaceModel.shared.persistSession() }
+        return .terminateNow
     }
 }
 
 @main
 struct MarkdownStudioApp: App {
-    var body: some Scene {
-        WindowGroup("Markdown Studio", id: "home") {
-            HomeView()
-        }
-        .windowResizability(.contentSize)
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    @StateObject private var workspace = WorkspaceModel.shared
 
-        DocumentGroup(newDocument: MarkdownDocument(text: starterMarkdown)) { file in
-            EditorView(document: file.$document)
+    var body: some Scene {
+        // A single window: documents are tabs inside it rather than windows of their own.
+        Window("Markdown Studio", id: "main") {
+            WorkspaceView()
+                .environmentObject(workspace)
         }
         .defaultSize(width: 1120, height: 740)
         .commands {
+            FileCommands(workspace: workspace)
             FormatCommands()
             ViewModeCommands()
         }
         Settings { SettingsView() }
     }
+}
 
+struct FileCommands: Commands {
+    @ObservedObject var workspace: WorkspaceModel
+    @State private var errorMessage: String?
+
+    var body: some Commands {
+        CommandGroup(replacing: .newItem) {
+            Button("New") { workspace.newDocument() }
+                .keyboardShortcut("n", modifiers: [.command])
+            Button("Open…") { _ = workspace.chooseAndOpen() }
+                .keyboardShortcut("o", modifiers: [.command])
+        }
+        CommandGroup(replacing: .saveItem) {
+            Button("Close Tab") {
+                if let document = workspace.selected { workspace.requestClose(document) }
+            }
+            .keyboardShortcut("w", modifiers: [.command])
+            .disabled(workspace.selected == nil)
+
+            Divider()
+
+            Button("Save") {
+                if let document = workspace.selected { _ = workspace.save(document) }
+            }
+            .keyboardShortcut("s", modifiers: [.command])
+            .disabled(workspace.selected == nil)
+
+            Button("Save As…") {
+                if let document = workspace.selected { _ = workspace.saveAs(document) }
+            }
+            .keyboardShortcut("s", modifiers: [.command, .shift])
+            .disabled(workspace.selected == nil)
+        }
+    }
 }
 
 struct FormatCommands: Commands {

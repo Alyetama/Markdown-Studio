@@ -11,11 +11,15 @@ Requires macOS 14 or later.
 ## Features
 
 - Live side-by-side Markdown editing and preview
-- Preview renders tables, task lists, nested lists, images, block quotes, and code blocks with language labels and one-click copy
+- Open several files as themed tabs in one window
+- Preview renders tables, task lists, nested lists, images and animated GIFs, block quotes, and badge rows
+- Syntax highlighting in fenced code blocks across ~45 languages, including YAML, JSON, TOML, diff, and Dockerfile
+- Raw HTML support for the patterns READMEs use: centered logos, `<picture>` with a dark variant, and inline emphasis
+- Same-file section links (`[Install](#install)`) jump to the heading, using GitHub's anchor rules
 - Color syntax highlighting for Markdown source, with real bold and heading weights
 - Formatting shortcuts: ⌘B bold, ⌘I italic, ⇧⌘X strikethrough, ⌘E inline code, ⌘K link
 - Editor, split, and preview workspace modes (⌘1 / ⌘2 / ⌘3)
-- System, Midnight, Graphite, Dracula, and One Dark themes
+- System, Midnight, Graphite, Dracula, and One Dark themes, which drive editor *and* code colors
 - Configurable typography, wrapping, spelling, and preview behavior
 - Native `.md` and `.markdown` document support
 

@@ -3,8 +3,7 @@ import AppKit
 import UniformTypeIdentifiers
 
 struct HomeView: View {
-    @Environment(\.newDocument) private var newDocument
-    @Environment(\.openDocument) private var openDocument
+    @EnvironmentObject private var workspace: WorkspaceModel
     @Environment(\.openSettings) private var openSettings
     @AppStorage("theme") private var themeName = AppTheme.system.rawValue
     @State private var errorMessage: String?
@@ -70,12 +69,12 @@ struct HomeView: View {
                 }
                 Spacer()
             }
-            .padding(40).frame(width: 540)
+            .padding(40).frame(maxWidth: .infinity)
             .background(
                 LinearGradient(colors: [Color.accentColor.opacity(0.10), Color(nsColor: theme.editorBackground)], startPoint: .topLeading, endPoint: .bottomTrailing)
             )
         }
-        .frame(width: 950, height: 600)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .preferredColorScheme(theme.colorScheme)
         .markdownFileDropTarget(open: open)
         .alert("Couldn’t Open Document", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
@@ -84,27 +83,18 @@ struct HomeView: View {
     }
 
     private func createDocument() {
-        let home = NSApp.keyWindow
-        newDocument(MarkdownDocument(text: starterMarkdown))
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { home?.close() }
+        workspace.newDocument()
     }
 
     private func chooseDocument() {
-        let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.markdownDocument, .plainText]
-        panel.allowsMultipleSelection = false
-        panel.canChooseDirectories = false
-        if panel.runModal() == .OK, let url = panel.url { open(url) }
+        if let error = workspace.chooseAndOpen() {
+            errorMessage = error.localizedDescription
+        }
     }
 
     private func open(_ url: URL) {
-        let home = NSApp.keyWindow
-        Task {
-            do {
-                try await openDocument(at: url)
-                NSDocumentController.shared.noteNewRecentDocumentURL(url)
-                home?.close()
-            } catch { errorMessage = error.localizedDescription }
+        if let error = workspace.open(url) {
+            errorMessage = error.localizedDescription
         }
     }
 }

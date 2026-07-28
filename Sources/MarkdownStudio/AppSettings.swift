@@ -1,6 +1,59 @@
 import SwiftUI
 import AppKit
 
+/// Colors for each role the Markdown highlighter paints. Themes supply their own set so
+/// Dracula looks like Dracula rather than the macOS system palette on a dark background.
+struct SyntaxPalette {
+    let headingMajor: NSColor
+    let headingMinor: NSColor
+    let listMarker: NSColor
+    let quote: NSColor
+    let link: NSColor
+    let linkURL: NSColor
+    let code: NSColor
+    let bold: NSColor
+    let italic: NSColor
+    let punctuation: NSColor
+    let muted: NSColor
+    let task: NSColor
+    // Code inside fenced blocks, which needs its own colors: a theme's keyword color is not
+    // the same as its Markdown heading color.
+    let codeKeyword: NSColor
+    let codeType: NSColor
+    let codeString: NSColor
+    let codeComment: NSColor
+    let codeNumber: NSColor
+    let codeFunction: NSColor
+    /// Keys and attribute names, markup tags, and the two sides of a diff.
+    let codeProperty: NSColor
+    let codeTag: NSColor
+    let codeAdded: NSColor
+    let codeRemoved: NSColor
+
+    func color(for kind: CodeTokenKind, plain: NSColor) -> NSColor {
+        switch kind {
+        case .plain: plain
+        case .keyword: codeKeyword
+        case .type: codeType
+        case .string: codeString
+        case .comment: codeComment
+        case .number: codeNumber
+        case .function: codeFunction
+        case .property: codeProperty
+        case .tag: codeTag
+        case .diffAdded: codeAdded
+        case .diffRemoved: codeRemoved
+        }
+    }
+}
+
+private func srgb(_ value: UInt32) -> NSColor {
+    NSColor(srgbRed: CGFloat((value >> 16) & 0xFF) / 255,
+            green: CGFloat((value >> 8) & 0xFF) / 255,
+            blue: CGFloat(value & 0xFF) / 255,
+            alpha: 1)
+}
+
 enum AppTheme: String, CaseIterable, Identifiable {
     case system = "System"
     case midnight = "Midnight"
@@ -11,28 +64,112 @@ enum AppTheme: String, CaseIterable, Identifiable {
     var id: Self { self }
     var colorScheme: ColorScheme? { self == .system ? nil : .dark }
     var swatches: [Color] {
-        switch self {
-        case .system: [.primary, .accentColor, Color(nsColor: .windowBackgroundColor)]
-        case .midnight: [Color(red: 0.05, green: 0.08, blue: 0.15), .cyan, .indigo]
-        case .graphite: [Color(red: 0.10, green: 0.11, blue: 0.12), .gray, .white]
-        case .dracula: [Color(red: 0.16, green: 0.17, blue: 0.25), Color(red: 0.74, green: 0.58, blue: 0.98), Color(red: 0.31, green: 0.98, blue: 0.48)]
-        case .oneDark: [Color(red: 0.157, green: 0.173, blue: 0.204), Color(red: 0.38, green: 0.68, blue: 0.94), Color(red: 0.78, green: 0.47, blue: 0.87), Color(red: 0.60, green: 0.76, blue: 0.47)]
-        }
+        [Color(nsColor: editorBackground), Color(nsColor: syntax.headingMajor),
+         Color(nsColor: syntax.link), Color(nsColor: syntax.code)]
     }
     var editorBackground: NSColor {
         switch self {
         case .system: .textBackgroundColor
-        case .midnight: NSColor(red: 0.035, green: 0.055, blue: 0.105, alpha: 1)
-        case .graphite: NSColor(red: 0.075, green: 0.08, blue: 0.085, alpha: 1)
-        case .dracula: NSColor(red: 0.157, green: 0.165, blue: 0.212, alpha: 1)
-        case .oneDark: NSColor(red: 0.157, green: 0.173, blue: 0.204, alpha: 1)
+        case .midnight: srgb(0x090E1A)
+        case .graphite: srgb(0x131415)
+        case .dracula: srgb(0x282A36)
+        case .oneDark: srgb(0x282C34)
         }
     }
     var editorText: NSColor {
         switch self {
         case .system: .textColor
-        case .oneDark: NSColor(red: 0.67, green: 0.70, blue: 0.75, alpha: 1)
-        default: NSColor(white: 0.91, alpha: 1)
+        case .midnight: srgb(0xDBE4F0)
+        case .graphite: srgb(0xE3E3E3)
+        case .dracula: srgb(0xF8F8F2)
+        case .oneDark: srgb(0xABB2BF)
+        }
+    }
+
+    /// Strip behind the tabs — a shade back from the editor so the active tab reads as
+    /// continuous with the document under it.
+    var tabStripBackground: NSColor {
+        switch self {
+        case .system: .windowBackgroundColor
+        default: editorBackground.blended(withFraction: 0.4, of: .black) ?? editorBackground
+        }
+    }
+
+    var tabActiveBackground: NSColor {
+        switch self {
+        case .system: .textBackgroundColor
+        default: editorBackground
+        }
+    }
+
+    var tabInactiveText: NSColor {
+        switch self {
+        case .system: .secondaryLabelColor
+        default: syntax.muted
+        }
+    }
+
+    var syntax: SyntaxPalette {
+        switch self {
+        case .system:
+            // Dynamic system colors so the default theme tracks light and dark mode.
+            SyntaxPalette(headingMajor: .systemPurple, headingMinor: .systemIndigo,
+                          listMarker: .systemYellow, quote: .systemGreen,
+                          link: .systemBlue, linkURL: .secondaryLabelColor,
+                          code: .systemOrange, bold: .systemBlue, italic: .systemTeal,
+                          punctuation: .systemPink, muted: .secondaryLabelColor, task: .systemTeal,
+                          codeKeyword: .systemPink, codeType: .systemTeal,
+                          codeString: .systemRed, codeComment: .systemGreen,
+                          codeNumber: .systemBlue, codeFunction: .systemIndigo,
+                          codeProperty: .systemTeal, codeTag: .systemPink,
+                          codeAdded: .systemGreen, codeRemoved: .systemRed)
+        case .midnight:
+            SyntaxPalette(headingMajor: srgb(0xC4B5FD), headingMinor: srgb(0x7DD3FC),
+                          listMarker: srgb(0xFCD34D), quote: srgb(0x6EE7B7),
+                          link: srgb(0x38BDF8), linkURL: srgb(0x64748B),
+                          code: srgb(0xFDBA74), bold: srgb(0x7DD3FC), italic: srgb(0x5EEAD4),
+                          punctuation: srgb(0xF472B6), muted: srgb(0x64748B), task: srgb(0x5EEAD4),
+                          codeKeyword: srgb(0xC4B5FD), codeType: srgb(0x7DD3FC),
+                          codeString: srgb(0x6EE7B7), codeComment: srgb(0x64748B),
+                          codeNumber: srgb(0xFDBA74), codeFunction: srgb(0x38BDF8),
+                          codeProperty: srgb(0x7DD3FC), codeTag: srgb(0xF472B6),
+                          codeAdded: srgb(0x6EE7B7), codeRemoved: srgb(0xFCA5A5))
+        case .graphite:
+            // Graphite stays low-chroma on purpose; hierarchy comes from luminance.
+            SyntaxPalette(headingMajor: srgb(0xC9C3D8), headingMinor: srgb(0xB3BECD),
+                          listMarker: srgb(0xCFC0A0), quote: srgb(0xA9C1A6),
+                          link: srgb(0xA8C0D8), linkURL: srgb(0x7A7A7A),
+                          code: srgb(0xD0B79E), bold: srgb(0xB6C6D6), italic: srgb(0xA8C4C0),
+                          punctuation: srgb(0xB99AA6), muted: srgb(0x7A7A7A), task: srgb(0xA8C4C0),
+                          codeKeyword: srgb(0xC9C3D8), codeType: srgb(0xB3BECD),
+                          codeString: srgb(0xA9C1A6), codeComment: srgb(0x7A7A7A),
+                          codeNumber: srgb(0xD0B79E), codeFunction: srgb(0xA8C0D8),
+                          codeProperty: srgb(0xB3BECD), codeTag: srgb(0xB99AA6),
+                          codeAdded: srgb(0xA9C1A6), codeRemoved: srgb(0xC9A0A0))
+        case .dracula:
+            // Official Dracula palette.
+            SyntaxPalette(headingMajor: srgb(0xBD93F9), headingMinor: srgb(0xFF79C6),
+                          listMarker: srgb(0xF1FA8C), quote: srgb(0x50FA7B),
+                          link: srgb(0x8BE9FD), linkURL: srgb(0x6272A4),
+                          code: srgb(0xFFB86C), bold: srgb(0x8BE9FD), italic: srgb(0xF1FA8C),
+                          punctuation: srgb(0xFF79C6), muted: srgb(0x6272A4), task: srgb(0x50FA7B),
+                          codeKeyword: srgb(0xFF79C6), codeType: srgb(0x8BE9FD),
+                          codeString: srgb(0xF1FA8C), codeComment: srgb(0x6272A4),
+                          codeNumber: srgb(0xBD93F9), codeFunction: srgb(0x50FA7B),
+                          codeProperty: srgb(0x8BE9FD), codeTag: srgb(0xFF79C6),
+                          codeAdded: srgb(0x50FA7B), codeRemoved: srgb(0xFF5555))
+        case .oneDark:
+            // Atom One Dark palette.
+            SyntaxPalette(headingMajor: srgb(0xC678DD), headingMinor: srgb(0x61AFEF),
+                          listMarker: srgb(0xE5C07B), quote: srgb(0x98C379),
+                          link: srgb(0x61AFEF), linkURL: srgb(0x5C6370),
+                          code: srgb(0xD19A66), bold: srgb(0x61AFEF), italic: srgb(0x56B6C2),
+                          punctuation: srgb(0xE06C75), muted: srgb(0x5C6370), task: srgb(0x56B6C2),
+                          codeKeyword: srgb(0xC678DD), codeType: srgb(0xE5C07B),
+                          codeString: srgb(0x98C379), codeComment: srgb(0x5C6370),
+                          codeNumber: srgb(0xD19A66), codeFunction: srgb(0x61AFEF),
+                          codeProperty: srgb(0xE06C75), codeTag: srgb(0xE06C75),
+                          codeAdded: srgb(0x98C379), codeRemoved: srgb(0xE06C75))
         }
     }
 }
